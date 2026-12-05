@@ -13,10 +13,11 @@ export default function createFeature({ publishLogs }: FeatureRuntime): Feature 
       const logs = new SystemLogs(publishLogs)
       logs.attach(ctx)
       ctx.provide('mas.logs', logs)
+      const access = { capability: 'system.manage', delegatedRead: { queries: ['logger.entries'] }, queries: {} } as const
       ui(ctx).scope(ctx, {
         id: 'logger', path: '/logs', view: 'builtin:logger', icon: 'logger',
         title: '系统日志', description: '查看 Cordis 后端和插件的实时日志。', components: [],
-      }, { 'logger.entries': input => logs.read(input) })
+      }, { 'logger.entries': input => logs.read(input) }, {}, access)
     } },
   }
 }
