@@ -1,0 +1,70 @@
+{
+  "name": "@auto-mas/auto-mas-plugin-logger",
+  "version": "0.1.3",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "mas-development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "keywords": [
+    "auto-mas-plugin"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "AUTO-MAS logger Cordis component",
+  "mas": {
+    "hidden": false,
+    "category": "core",
+    "description": {
+      "zh": "在 Web 控制台实时查看 Loader、热重载和插件日志",
+      "en": "View live loader, hot-reload, and plugin logs in the Web console"
+    }
+  },
+  "autoMas": {
+    "id": "logger",
+    "abi": 1,
+    "views": [
+      "logger"
+    ],
+    "hostDependencies": {
+      "@cordisjs/logger-console": "1.0.1",
+      "cordis": "4.0.0-rc.13",
+      "schemastery": "3.18.0",
+      "@auto-mas/plugin-sdk": "0.1.0"
+    }
+  },
+  "peerDependencies": {
+    "@auto-mas/plugin-sdk": "0.1.0"
+  },
+  "packageManager": "yarn@4.14.1",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node build.mjs"
+  },
+  "devDependencies": {
+    "@auto-mas/plugin-sdk": "0.1.0",
+    "@cordisjs/logger-console": "1.0.1",
+    "@element-plus/icons-vue": "2.3.2",
+    "@types/node": "24.19.2",
+    "@vitejs/plugin-vue": "6.0.11",
+    "cordis": "4.0.0-rc.13",
+    "element-plus": "2.14.8",
+    "monaco-editor": "0.58.0",
+    "schemastery": "3.18.0",
+    "typescript": "6.0.2",
+    "vite": "8.3.8",
+    "vue": "3.5.46"
+  }
+}
