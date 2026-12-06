@@ -23,7 +23,7 @@ __metadata:
     vue: "npm:3.5.46"
   peerDependencies:
     "@auto-mas/plugin-sdk": ~0.1.0
-    "@auto-mas/runtime": ^0.11.1
+    "@auto-mas/runtime": ^0.11.3
   peerDependenciesMeta:
     "@auto-mas/runtime":
       optional: true

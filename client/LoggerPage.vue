@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { Search, VideoPause, VideoPlay } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import LogViewer from '@auto-mas/plugin-sdk/web/LogViewer.vue'
-import { errorMessage, query, type Page } from '@auto-mas/plugin-sdk/web/api'
+import { act, errorMessage, query, type Page } from '@auto-mas/plugin-sdk/web/api'
 
 const labels = { debug: '调试', info: '信息', warn: '警告', error: '错误' } as const
 type Level = keyof typeof labels
 const levelColors: Record<Level, number> = { debug: 90, info: 94, warn: 93, error: 91 }
 type Entry = { id: number; time: string; level: Level; source: string; text: string; ansiText?: string }
-type LogBatch = { entries: Entry[]; cursor: number; reset?: boolean }
+type LogBatch = { entries: Entry[]; cursor: number; reset?: boolean; instance: string; canRestart: boolean }
 
 const props = defineProps<{ page: Page; refresh: number }>()
 const level = ref<Level | ''>('')
@@ -20,6 +21,9 @@ const loading = ref(false)
 const paused = ref(false)
 const follow = ref(true)
 const maxVisibleEntries = 1000
+const canRestart = ref(false)
+const restarting = ref(false)
+let instance: string | undefined
 let cursor: number | undefined
 let pending: AbortController | undefined
 let refreshQueued = false
@@ -58,9 +62,12 @@ async function readEntries() {
     const batch = await query('logger.entries', {
       level: level.value || undefined,
       search: appliedSearch.value || undefined,
-      after,
+      after, instance,
     }, request.signal) as LogBatch
     if (request.signal.aborted) return
+    if (instance !== batch.instance) restarting.value = false
+    instance = batch.instance
+    canRestart.value = batch.canRestart
     cursor = batch.cursor
     if (after === undefined || batch.reset) entries.value = batch.entries.slice(-maxVisibleEntries)
     else if (batch.entries.length) entries.value = [...entries.value, ...batch.entries].slice(-maxVisibleEntries)
@@ -76,6 +83,24 @@ async function readEntries() {
         if (!paused.value) void readEntries()
       }
     }
+  }
+}
+
+async function restartRuntime() {
+  if (!canRestart.value || restarting.value) return
+  try {
+    await ElMessageBox.confirm('后端服务会短暂断开。使用密码登录的浏览器可能需要重新登录。', '重启 Runtime', {
+      confirmButtonText: '确认重启', cancelButtonText: '取消', type: 'warning',
+    })
+  } catch { return }
+  restarting.value = true
+  try {
+    await act('logger.restart', { confirmed: true })
+    paused.value = false
+    ElMessage.info('正在重启 Runtime')
+  } catch (cause) {
+    restarting.value = false
+    ElMessage.error(errorMessage(cause))
   }
 }
 
@@ -113,6 +138,7 @@ onScopeDispose(stopRequest)
       <el-button class="logger-pause" :icon="paused ? VideoPlay : VideoPause" @click="togglePause">
         {{ paused ? '继续刷新' : '暂停刷新' }}
       </el-button>
+      <el-button v-if="canRestart" type="warning" plain :loading="restarting" @click="restartRuntime">重启 Runtime</el-button>
     </div>
 
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon>

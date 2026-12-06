@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { stripVTControlCharacters } from 'node:util'
 import { type Context, type Exporter, Logger, LoggerLevel, type Message } from 'cordis'
 import { lifecycleMessage } from '@auto-mas/plugin-sdk/server/lifecycle-logs'
@@ -55,6 +56,7 @@ export class SystemLogs implements Exporter {
   private readonly entries: LogEntry[] = []
   private readonly capacity: number
   private readonly changed: () => void
+  private readonly instance = randomUUID()
   private cursor = 0
   private discarded = 0
 
@@ -74,13 +76,13 @@ export class SystemLogs implements Exporter {
 
   read(input: Input) {
     const after = typeof input.after === 'number' && Number.isSafeInteger(input.after) && input.after >= 0 ? input.after : undefined
-    const reset = after !== undefined && (after < this.discarded || after > this.cursor)
+    const reset = after !== undefined && (after < this.discarded || after > this.cursor || (input.instance !== undefined && input.instance !== this.instance))
     const level = typeof input.level === 'string' && levels.has(input.level) ? input.level : undefined
     const search = typeof input.search === 'string' ? input.search.trim().slice(0, 200).toLowerCase() : ''
     const entries = this.entries.filter(entry =>
       (after === undefined || reset || after < entry.id) && (!level || entry.level === level) &&
       (!search || entry.source.toLowerCase().includes(search) || entry.text.toLowerCase().includes(search)))
-    return { entries, cursor: this.cursor, reset }
+    return { entries, cursor: this.cursor, reset, instance: this.instance }
   }
 
   private record(raw: Message) {
