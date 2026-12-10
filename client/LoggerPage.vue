@@ -2,6 +2,8 @@
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { Search, VideoPause, VideoPlay } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import 'element-plus/es/components/message-box/style/css'
+import 'element-plus/es/components/message/style/css'
 import LogViewer from '@auto-mas/plugin-sdk/web/LogViewer.vue'
 import { act, errorMessage, query, type Page } from '@auto-mas/plugin-sdk/web/api'
 
