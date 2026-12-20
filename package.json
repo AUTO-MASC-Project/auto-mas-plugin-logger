@@ -71,8 +71,5 @@
     "@auto-mas/runtime": {
       "optional": true
     }
-  },
-  "dependencies": {
-    "@cordisjs/logger-console": "1.0.1"
   }
 }

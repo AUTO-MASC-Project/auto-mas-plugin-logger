@@ -10,7 +10,6 @@ __metadata:
   resolution: "@auto-mas/auto-mas-plugin-logger@workspace:."
   dependencies:
     "@auto-mas/plugin-sdk": "npm:0.2.0"
-    "@cordisjs/logger-console": "npm:1.0.1"
     "@element-plus/icons-vue": "npm:2.3.2"
     "@types/node": "npm:24.19.2"
     "@vitejs/plugin-vue": "npm:6.0.11"
@@ -89,19 +88,6 @@ __metadata:
     "@babel/helper-string-parser": "npm:^7.29.15"
     "@babel/helper-validator-identifier": "npm:^7.29.7"
   checksum: 10c0/2a153a44daccd3f93f33b64f57f9614a160ba1e53ef3c35c305ad687678a537e59b17f0a501901df8618304b905f3268ba39d96ffb78b0b5790e96dc2a9b5833
-  languageName: node
-  linkType: hard
-
-"@cordisjs/logger-console@npm:1.0.1":
-  version: 1.0.1
-  resolution: "@cordisjs/logger-console@npm:1.0.1"
-  dependencies:
-    cosmokit: "npm:^1.8.1"
-    schemastery: "npm:^3.18.0"
-    supports-color: "npm:^9.4.0"
-  peerDependencies:
-    cordis: ^4.0.0-rc.13
-  checksum: 10c0/9d93ca5eb2b0c0ddded2e339d779095daf0cc4b006c3c16544ca04b98e9b6902b81942e112f67db6cd7f4879d78cfff114f7f398b77d8600b4226e105ab5fa14
   languageName: node
   linkType: hard
 
@@ -1064,7 +1050,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"schemastery@npm:3.18.0, schemastery@npm:^3.18.0":
+"schemastery@npm:3.18.0":
   version: 3.18.0
   resolution: "schemastery@npm:3.18.0"
   dependencies:
@@ -1087,13 +1073,6 @@ __metadata:
   version: 1.2.4
   resolution: "source-map-js@npm:1.2.4"
   checksum: 10c0/b0fb346b142e89a19fa3299a259d8c0dc66626321634c30df260b2e8a1d4c1e219a6a28e8d10617cc54e7816d94eff5c4edd96e208172e93efc2c6fd75b111c6
-  languageName: node
-  linkType: hard
-
-"supports-color@npm:^9.4.0":
-  version: 9.4.0
-  resolution: "supports-color@npm:9.4.0"
-  checksum: 10c0/6c24e6b2b64c6a60e5248490cfa50de5924da32cf09ae357ad8ebbf305cc5d2717ba705a9d4cb397d80bbf39417e8fdc8d7a0ce18bd0041bf7b5b456229164e4
   languageName: node
   linkType: hard
 
