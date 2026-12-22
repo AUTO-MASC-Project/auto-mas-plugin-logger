@@ -1,3 +1,4 @@
+import type { AccessPrincipal } from '@auto-mas/plugin-sdk/server/access'
 import { ui, type Feature, type FeatureRuntime } from '@auto-mas/plugin-sdk/server/features'
 import { SystemLogs } from './lib/system-logs.ts'
 
@@ -5,8 +6,8 @@ declare module 'cordis' {
   interface Context {
     'mas.logs': SystemLogs
     'mas.runtime-control': {
-      canRestart(actor?: { role: 'admin' | 'user' }): boolean
-      restart(actor?: { role: 'admin' | 'user' }): { message: string }
+      canRestart(actor?: AccessPrincipal): boolean
+      restart(actor?: AccessPrincipal): { message: string }
     }
   }
 }
@@ -18,7 +19,6 @@ export default function createFeature({ publishLogs }: FeatureRuntime): Feature 
       logs.attach(ctx)
       ctx.provide('mas.logs', logs)
       const control = ctx.get('mas.runtime-control')!
-      const access = { capability: 'system.manage', delegatedRead: { queries: ['logger.entries'] }, queries: {} } as const
       ui(ctx).scope(ctx, {
         id: 'logger', path: '/logs', view: 'builtin:logger', icon: 'logger',
         title: '系统日志', description: '查看 Cordis 后端和插件的实时日志。', components: [],
@@ -27,7 +27,8 @@ export default function createFeature({ publishLogs }: FeatureRuntime): Feature 
           if (input.confirmed !== true) throw new Error('请确认重启 Runtime')
           return control.restart(actor)
         },
-      }, access)
+        // The page can be opened to single accounts, which then read the log but never restart.
+      }, { queries: { 'logger.entries': { routeId: 'page:logger' } } })
     } },
   }
 }
