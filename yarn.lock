@@ -9,7 +9,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@auto-mas/auto-mas-plugin-logger@workspace:."
   dependencies:
-    "@auto-mas/plugin-sdk": "npm:0.4.0"
+    "@auto-mas/plugin-sdk": "npm:0.4.3"
     "@element-plus/icons-vue": "npm:2.3.2"
     "@types/node": "npm:24.19.2"
     "@vitejs/plugin-vue": "npm:6.0.11"
@@ -31,9 +31,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@auto-mas/plugin-sdk@npm:0.4.0":
-  version: 0.4.0
-  resolution: "@auto-mas/plugin-sdk@npm:0.4.0"
+"@auto-mas/plugin-sdk@npm:0.4.3":
+  version: 0.4.3
+  resolution: "@auto-mas/plugin-sdk@npm:0.4.3"
   dependencies:
     tar: "npm:7.5.23"
     unzipper: "npm:0.12.5"
@@ -53,7 +53,7 @@ __metadata:
       optional: true
     vue:
       optional: true
-  checksum: 10c0/1fb4a2fef3572435bca890cba3e5762ebaab0c389bac9bc56ac7fed879283bb7b788ff8053bd6b9b80fb6a1127a2925e82099319eee3ef4fd574e7afc69b802e
+  checksum: 10c0/ba269439b3da486cf9f7112102a0cfe4d14e939cd545afa52ab63e43ebc86e88a50bc2e7b975a3c8193968c578a2b2d5f8e1b7890d65dab442d09dcd03f9d497
   languageName: node
   linkType: hard
 
