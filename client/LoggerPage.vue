@@ -7,14 +7,12 @@ import 'element-plus/es/components/message/style/css'
 import LogViewer from '@auto-mas/plugin-sdk/web/LogViewer.vue'
 import { act, errorMessage, query, type Page } from '@auto-mas/plugin-sdk/web/api'
 
-const labels = { debug: '调试', info: '信息', warn: '警告', error: '错误' } as const
-type Level = keyof typeof labels
+type Level = 'debug' | 'info' | 'warn' | 'error'
 const levelColors: Record<Level, number> = { debug: 90, info: 94, warn: 93, error: 91 }
 type Entry = { id: number; time: string; level: Level; source: string; text: string; ansiText?: string }
 type LogBatch = { entries: Entry[]; cursor: number; reset?: boolean; instance: string; canRestart: boolean }
 
 const props = defineProps<{ page: Page; refresh: number }>()
-const level = ref<Level | ''>('')
 const search = ref('')
 const appliedSearch = ref('')
 const entries = shallowRef<Entry[]>([])
@@ -30,19 +28,23 @@ let cursor: number | undefined
 let pending: AbortController | undefined
 let refreshQueued = false
 
-const timestamp = new Intl.DateTimeFormat('zh-CN', {
-  month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
-  fractionalSecondDigits: 3, hourCycle: 'h23',
-})
-
+// The log viewer reads `MM-DD HH:mm:ss.SSS LEVEL [source]` to colour, count and filter entries.
 function formatTime(value: string) {
-  const time = Date.parse(value)
-  return Number.isFinite(time) ? timestamp.format(time) : value
+  const time = new Date(value)
+  if (!Number.isFinite(time.getTime())) return value
+  const pad = (part: number, width = 2) => String(part).padStart(width, '0')
+  return `${pad(time.getMonth() + 1)}-${pad(time.getDate())} ${pad(time.getHours())}:${pad(time.getMinutes())}:${pad(time.getSeconds())}.${pad(time.getMilliseconds(), 3)}`
 }
 
-const lines = computed(() => entries.value.map(entry =>
-  `\x1b[90m${formatTime(entry.time)}\x1b[0m  \x1b[${levelColors[entry.level]}m${labels[entry.level]}\x1b[0m  \x1b[90m${entry.source}\x1b[0m  ${entry.ansiText ?? entry.text}\x1b[0m`,
-))
+// The viewer leaves rows that carry script colours alone, so only those rows colour their own prefix.
+function line(entry: Entry) {
+  const time = formatTime(entry.time)
+  const level = entry.level.toUpperCase()
+  if (!entry.ansiText) return `${time} ${level} [${entry.source}] ${entry.text}`
+  return `\x1b[90m${time}\x1b[0m \x1b[${levelColors[entry.level]}m${level}\x1b[0m \x1b[90m[${entry.source}]\x1b[0m ${entry.ansiText}\x1b[0m`
+}
+
+const lines = computed(() => entries.value.map(line))
 
 function stopRequest() {
   pending?.abort()
@@ -62,7 +64,6 @@ async function readEntries() {
   loading.value = true
   try {
     const batch = await query('logger.entries', {
-      level: level.value || undefined,
       search: appliedSearch.value || undefined,
       after, instance,
     }, request.signal) as LogBatch
@@ -117,7 +118,7 @@ watch(search, (value, _, onCleanup) => {
   onCleanup(() => window.clearTimeout(timer))
 })
 
-watch([level, appliedSearch], () => {
+watch(appliedSearch, () => {
   stopRequest()
   cursor = undefined
   entries.value = []
@@ -133,10 +134,6 @@ onScopeDispose(stopRequest)
   <div class="logger-page">
     <div class="logger-toolbar" role="search" aria-label="日志筛选">
       <el-input v-model="search" :prefix-icon="Search" clearable aria-label="搜索日志" placeholder="搜索记录来源或消息" />
-      <select v-model="level" aria-label="日志级别">
-        <option value="">全部级别</option>
-        <option v-for="(label, value) in labels" :key="value" :value="value">{{ label }}</option>
-      </select>
       <el-button class="logger-pause" :icon="paused ? VideoPlay : VideoPause" @click="togglePause">
         {{ paused ? '继续刷新' : '暂停刷新' }}
       </el-button>
@@ -157,14 +154,13 @@ onScopeDispose(stopRequest)
           <span class="logger-live" :class="{ 'logger-paused': paused }" role="status">
             {{ paused ? '已暂停' : '实时更新' }}
           </span>
-          <label class="logger-follow"><input v-model="follow" type="checkbox" />自动滚动</label>
         </div>
       </header>
 
       <div class="logger-output" role="region" aria-label="日志内容" :aria-busy="loading && !entries.length">
-        <LogViewer v-if="lines.length" :lines="lines" :auto-scroll="follow" label="系统日志内容" />
+        <LogViewer v-if="lines.length" :lines="lines" v-model:auto-scroll="follow" line-numbers label="系统日志内容" name="系统日志" />
         <p v-else-if="loading" class="logger-empty">正在读取日志…</p>
-        <p v-else-if="!error" class="logger-empty">{{ level || appliedSearch ? '没有符合筛选条件的日志。' : '暂无日志。' }}</p>
+        <p v-else-if="!error" class="logger-empty">{{ appliedSearch ? '没有符合筛选条件的日志。' : '暂无日志。' }}</p>
       </div>
     </section>
   </div>
@@ -183,16 +179,6 @@ onScopeDispose(stopRequest)
   background: var(--mas-surface);
 }
 .logger-toolbar .el-input { flex: 1 1 230px; min-width: 0; max-width: 420px; }
-.logger-toolbar select {
-  min-height: 34px;
-  padding: 4px 9px;
-  border: 1px solid var(--mas-border);
-  border-radius: 8px;
-  background: var(--mas-surface);
-  color: var(--mas-text);
-  font: inherit;
-  font-size: 13px;
-}
 .logger-toolbar .logger-pause { margin-inline-start: auto; }
 .logger-console { min-width: 0; overflow: hidden; border: 1px solid var(--mas-console-border); border-radius: 13px; background: var(--mas-console); color: var(--mas-console-text); }
 .logger-console-header {
@@ -206,13 +192,12 @@ onScopeDispose(stopRequest)
   border-bottom: 1px solid var(--mas-console-border);
   background: var(--mas-console-chrome);
 }
-.logger-heading, .logger-controls, .logger-follow, .logger-live { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.logger-heading, .logger-controls, .logger-live { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .logger-heading h2 { font-size: 15px; }
 .logger-controls { gap: 14px; }
 .logger-count, .logger-controls { color: var(--mas-console-muted); font-size: 12px; }
 .logger-live::before { width: 7px; height: 7px; border-radius: 50%; background: var(--mas-console-success); content: ''; }
 .logger-paused::before { background: var(--mas-console-muted); }
-.logger-follow input { margin: 0; accent-color: var(--mas-primary); }
 .logger-output { min-height: 260px; --log-view-height: clamp(260px, calc(100dvh - 304px), 680px); }
 .logger-empty { padding: 23px 16px; color: var(--mas-console-muted); font-size: 13px; }
 
