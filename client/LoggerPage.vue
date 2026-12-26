@@ -198,7 +198,7 @@ onScopeDispose(stopRequest)
 .logger-count, .logger-controls { color: var(--mas-console-muted); font-size: 12px; }
 .logger-live::before { width: 7px; height: 7px; border-radius: 50%; background: var(--mas-console-success); content: ''; }
 .logger-paused::before { background: var(--mas-console-muted); }
-.logger-output { min-height: 260px; --log-view-height: clamp(260px, calc(100dvh - 304px), 680px); }
+.logger-output { min-height: 260px; --log-view-height: max(260px, calc(100dvh - 215px)); }
 .logger-empty { padding: 23px 16px; color: var(--mas-console-muted); font-size: 13px; }
 
 @media (max-width: 480px) {
