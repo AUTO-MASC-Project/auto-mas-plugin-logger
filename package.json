@@ -30,7 +30,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "AUTO-MAS logger Cordis component",
+  "description": "MASzuran logger Cordis component",
   "mas": {
     "hidden": false,
     "category": "core",
