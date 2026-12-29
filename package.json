@@ -30,7 +30,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "MASzuran logger Cordis component",
+  "description": "MASuzuran logger Cordis component",
   "mas": {
     "hidden": false,
     "category": "core",
