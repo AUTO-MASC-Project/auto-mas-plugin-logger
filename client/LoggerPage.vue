@@ -132,28 +132,18 @@ onScopeDispose(stopRequest)
 
 <template>
   <div class="logger-page">
-    <div class="logger-toolbar" role="search" aria-label="日志筛选">
-      <el-input v-model="search" :prefix-icon="Search" clearable aria-label="搜索日志" placeholder="搜索记录来源或消息" />
-      <el-button class="logger-pause" :icon="paused ? VideoPlay : VideoPause" @click="togglePause">
-        {{ paused ? '继续刷新' : '暂停刷新' }}
-      </el-button>
-      <el-button v-if="canRestart" type="warning" plain :loading="restarting" @click="restartRuntime">重启 Runtime</el-button>
-    </div>
-
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon>
       <el-button type="danger" plain size="small" @click="readEntries">重试</el-button>
     </el-alert>
 
-    <section class="logger-console" aria-labelledby="logger-output-title">
+    <section class="logger-console" aria-label="日志输出">
       <header class="logger-console-header">
-        <div class="logger-heading">
-          <h2 id="logger-output-title">日志输出</h2>
-          <span class="logger-count">{{ entries.length }} 条</span>
-        </div>
+        <el-input v-model="search" :prefix-icon="Search" clearable aria-label="搜索日志" placeholder="搜索记录来源或消息" />
+        <span class="logger-count">{{ entries.length }} 条</span>
+        <span class="logger-live" :class="{ 'logger-paused': paused }" role="status">{{ paused ? '已暂停' : '实时更新' }}</span>
         <div class="logger-controls">
-          <span class="logger-live" :class="{ 'logger-paused': paused }" role="status">
-            {{ paused ? '已暂停' : '实时更新' }}
-          </span>
+          <el-button :icon="paused ? VideoPlay : VideoPause" @click="togglePause">{{ paused ? '继续刷新' : '暂停刷新' }}</el-button>
+          <el-button v-if="canRestart" class="logger-restart" :loading="restarting" @click="restartRuntime">重启 Runtime</el-button>
         </div>
       </header>
 
@@ -167,42 +157,53 @@ onScopeDispose(stopRequest)
 </template>
 
 <style scoped>
-.logger-page { display: grid; gap: 15px; min-width: 0; }
-.logger-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 13px;
-  border: 1px solid var(--mas-border);
-  border-radius: 12px;
-  background: var(--mas-surface);
-}
-.logger-toolbar .el-input { flex: 1 1 230px; min-width: 0; max-width: 420px; }
-.logger-toolbar .logger-pause { margin-inline-start: auto; }
+.logger-page { display: grid; gap: 12px; min-width: 0; }
 .logger-console { min-width: 0; overflow: hidden; border: 1px solid var(--mas-console-border); border-radius: 13px; background: var(--mas-console); color: var(--mas-console-text); }
 .logger-console-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 54px;
-  padding: 12px 16px;
+  gap: 10px 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--mas-console-border);
   background: var(--mas-console-chrome);
 }
-.logger-heading, .logger-controls, .logger-live { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.logger-heading h2 { font-size: 15px; }
-.logger-controls { gap: 14px; }
-.logger-count, .logger-controls { color: var(--mas-console-muted); font-size: 12px; }
+.logger-console-header .el-input {
+  --el-input-bg-color: var(--mas-console);
+  --el-input-border-color: var(--mas-console-border);
+  --el-input-hover-border-color: var(--mas-console-muted);
+  --el-input-focus-border-color: var(--mas-console-accent);
+  --el-input-text-color: var(--mas-console-text);
+  --el-input-placeholder-color: var(--mas-console-muted);
+  --el-input-icon-color: var(--mas-console-muted);
+  --el-input-clear-hover-color: var(--mas-console-text);
+  flex: 1 1 230px;
+  min-width: 0;
+  max-width: 380px;
+}
+.logger-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.logger-controls .el-button {
+  --el-button-bg-color: transparent;
+  --el-button-text-color: var(--mas-console-text);
+  --el-button-border-color: var(--mas-console-border);
+  --el-button-hover-bg-color: color-mix(in srgb, var(--mas-console-accent) 18%, transparent);
+  --el-button-hover-text-color: var(--mas-console-text);
+  --el-button-hover-border-color: var(--mas-console-accent);
+  --el-button-active-bg-color: var(--el-button-hover-bg-color);
+  --el-button-active-text-color: var(--mas-console-text);
+  --el-button-active-border-color: var(--mas-console-accent);
+  margin: 0;
+}
+.logger-controls .logger-restart { --el-button-text-color: var(--el-color-warning); --el-button-hover-text-color: var(--el-color-warning); }
+.logger-count, .logger-live { color: var(--mas-console-muted); font-size: 12px; }
+.logger-live { display: flex; align-items: center; gap: 8px; }
 .logger-live::before { width: 7px; height: 7px; border-radius: 50%; background: var(--mas-console-success); content: ''; }
 .logger-paused::before { background: var(--mas-console-muted); }
-.logger-output { min-height: 260px; --log-view-height: max(260px, calc(100dvh - 215px)); }
+.logger-output { min-height: 260px; --log-view-height: max(260px, calc(100dvh - 142px)); }
 .logger-empty { padding: 23px 16px; color: var(--mas-console-muted); font-size: 13px; }
 
 @media (max-width: 480px) {
-  .logger-toolbar .el-input { flex-basis: 100%; max-width: none; }
   .logger-console-header { padding-inline: 12px; }
+  .logger-console-header .el-input { flex-basis: 100%; max-width: none; }
 }
 </style>
